@@ -1,0 +1,15 @@
+# 📚 RAG Chatbot with FAISS, LangChain & HuggingFace
+
+This project presents a **Retrieval-Augmented Generation (RAG) chatbot** built using Python, LangChain, FAISS, and HuggingFace Transformers. The system is designed to allow users to interact with their own documents (PDF and Word files) through a conversational interface powered by a locally hosted large language model. By combining semantic search with generative AI, the chatbot is able to retrieve relevant information from documents and generate accurate, context-aware responses.
+
+The core of the system is built around a **FAISS vector database**, which stores embeddings of document chunks for fast similarity search. Documents are first loaded from a specified directory and processed using LangChain document loaders. They are then split into smaller overlapping chunks using a recursive text splitter to ensure better retrieval granularity. Each chunk is converted into dense vector representations using a **HuggingFace embedding model (BAAI/bge-base-en-v1.5)**, optimized for GPU acceleration when available.
+
+To improve retrieval quality, the system uses a **multi-query retrieval strategy**, where the user’s question is reformulated into multiple variations. This allows the retriever to capture different semantic interpretations of the same query, increasing the likelihood of finding relevant document sections. The retrieved chunks are then filtered and combined using a token-aware context builder to ensure they fit within the model’s input limits.
+
+The generative component of the system is powered by **Qwen2.5-3B-Instruct**, a lightweight yet powerful transformer model. It is loaded using HuggingFace Transformers and optimized with 4-bit quantization or FP16 precision depending on GPU availability. The model is wrapped inside a LangChain pipeline, enabling seamless integration with the retrieval system and prompt engineering workflow.
+
+A key feature of this chatbot is its **conversation memory**, which allows it to maintain context across multiple user interactions. This ensures that follow-up questions are understood in relation to previous exchanges, creating a more natural and intelligent conversational experience. The memory is managed using a windowed buffer to prevent token overflow while preserving recent interactions.
+
+The final response generation follows a structured RAG pipeline: the user query is expanded, relevant documents are retrieved from FAISS, contextual information is assembled, and a carefully designed prompt is sent to the LLM. The model then generates a response strictly based on the provided context, ensuring grounded and factual outputs.
+
+Overall, this project demonstrates a complete end-to-end RAG system with efficient document processing, semantic search, and local LLM inference. It is highly modular, GPU-optimized, and suitable for scaling into production-level applications such as enterprise knowledge assistants, academic research tools, or intelligent document search systems.
